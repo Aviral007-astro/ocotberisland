@@ -192,7 +192,7 @@ async function requestGeminiFlashLiteMove(payload, fallbackValidMoves) {
   }
   try {
     const [res] = await Promise.all([
-      fetch("/api/minigame-move", {
+      fetch("./api/minigame-move", {
         method: "POST",
         headers: {
           "content-type": "application/json",

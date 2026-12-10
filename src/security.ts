@@ -115,6 +115,7 @@ export function isAllowedAppletOrigin(origin: string): boolean {
   if (!origin || origin === "null") {
     return false;
   }
+  if (origin === process.env.OCTOBER_ISLAND_ALLOWED_ORIGIN?.trim()) return true;
   if (ALLOWED_STATIC_ORIGINS.has(origin)) return true;
   try {
     const parsed = new URL(origin);

@@ -390,7 +390,7 @@ export function createMultiplayerClient(options = {}) {
     }
     if (notifyDisconnect && prevSid && typeof fetch === "function") {
       try {
-        fetch("/api/mp", {
+        fetch("./api/mp", {
           method: "POST",
           keepalive: true,
           headers: {
@@ -416,7 +416,7 @@ export function createMultiplayerClient(options = {}) {
     httpPollInFlight = true;
     const batch = httpOutbox.splice(0, httpOutbox.length);
     try {
-      const res = await fetch("/api/mp", {
+      const res = await fetch("./api/mp", {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -587,7 +587,7 @@ export function createMultiplayerClient(options = {}) {
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
     let socket;
     try {
-      socket = new WebSocket(`${proto}//${location.host}/ws`);
+      socket = new WebSocket(new URL("./ws", document.baseURI).href.replace(/^https?:/, proto));
     } catch {
       if (!isBackgroundProbe) startHttpFallback();
       return;

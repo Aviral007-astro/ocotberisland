@@ -194,7 +194,10 @@ function tryServeStaticFile(req: NodeIncomingReq, res: NodeServerRes, rootDir: s
   return true;
 }
 
-export async function startServer(customPort?: number) {
+export async function startServer(customPort?: number, { mounted = false } = {}) {
+  if (mounted && !fs.existsSync(path.join(__dirname, "dist", "index.html"))) {
+    throw new Error("Build October Island before starting October.");
+  }
   const mpHub = new MultiplayerHub();
 
   const worldStore = new WorldStore({
@@ -497,7 +500,7 @@ export async function startServer(customPort?: number) {
   let viteMiddleware: ((req: NodeIncomingReq, res: NodeServerRes, next: () => void) => void) | null =
     null;
 
-  if (!isProd || !fs.existsSync(path.join(distDir, "index.html"))) {
+  if (!mounted && (!isProd || !fs.existsSync(path.join(distDir, "index.html")))) {
     const vite = await createViteServer({
       root: __dirname,
       server: {
@@ -557,7 +560,7 @@ export async function startServer(customPort?: number) {
   });
 
   const listenPort = customPort ?? PORT;
-  await new Promise<void>((resolve) => {
+  if (!mounted) await new Promise<void>((resolve) => {
     httpServer.listen(listenPort, HOST, () => {
       console.log(`OctoberProject server listening on http://${HOST}:${listenPort}`);
       resolve();
